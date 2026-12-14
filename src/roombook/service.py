@@ -52,7 +52,7 @@ class BookingService:
             end=end,
             group_size=group_size,
         )
-        errors = validate_booking(booking, room, existing, group_size)
+        errors = validate_booking(booking, room, existing)
         if errors:
             raise BookingError(errors)
         existing.append(booking)
@@ -80,7 +80,7 @@ class BookingService:
 
     def free_slots(self, room_id: str, day: date, minutes: int) -> list[tuple[datetime, datetime]]:
         """Every start time (30-minute steps) where a booking of `minutes` would not overlap."""
-        self.room(room_id)
+        room = self.room(room_id)
         hours = opening_hours(day)
         if hours is None:
             return []
@@ -92,7 +92,7 @@ class BookingService:
         while start + length <= close:
             end = start + length
             probe = Booking("probe", room_id, "probe", start, end)
-            codes = validate_booking(probe, self.room(room_id), taken)
+            codes = validate_booking(probe, room, taken)
             if OVERLAP not in codes:
                 slots.append((start, end))
             start += timedelta(minutes=SLOT_MINUTES)

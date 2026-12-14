@@ -42,11 +42,9 @@ def validate_booking(
     booking: Booking,
     room: Room,
     existing: Iterable[Booking],
-    group_size: int | None = None,
 ) -> list[str]:
     """Return a list of error codes. An empty list means the booking is valid."""
     errors: list[str] = []
-    size = booking.group_size if group_size is None else group_size
 
     # R1 — opening hours
     hours = opening_hours(booking.start.date())
@@ -79,7 +77,7 @@ def validate_booking(
         errors.append(DAILY_LIMIT_REACHED)
 
     # R5 — capacity
-    if size > room.capacity:
+    if booking.group_size > room.capacity:
         errors.append(OVER_CAPACITY)
 
     return errors
